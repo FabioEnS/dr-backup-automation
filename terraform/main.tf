@@ -38,6 +38,13 @@ resource "aws_backup_plan" "daily" {
     lifecycle {
       delete_after = 7
     }
+    copy_action {
+  destination_vault_arn = aws_backup_vault.dr_copy.arn
+
+  lifecycle {
+    delete_after = 7
+  }
+}
   }
 }
 resource "aws_iam_role" "backup" {
@@ -69,4 +76,14 @@ resource "aws_backup_selection" "data" {
   plan_id      = aws_backup_plan.daily.id
 
   resources = [aws_s3_bucket.data.arn]
+}
+provider "aws" {
+  alias   = "east2"
+  region  = "us-east-2"
+  profile = "AdministratorAccess-072942364694"
+}
+
+resource "aws_backup_vault" "dr_copy" {
+  provider = aws.east2
+  name     = "dr-backup-vault-east2"
 }

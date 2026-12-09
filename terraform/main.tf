@@ -87,3 +87,7 @@ resource "aws_backup_vault" "dr_copy" {
   provider = aws.east2
   name     = "dr-backup-vault-east2"
 }
+resource "aws_iam_role_policy_attachment" "backup_copy" {
+  role       = aws_iam_role.backup.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup"
+}
